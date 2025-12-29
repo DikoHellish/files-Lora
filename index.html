@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Multi-Model Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c026d3;
+            --secondary: #7c3aed;
+            --accent: #22d3ee;
+            --bg: #0a0a0c;
+            --card-bg: rgba(23, 23, 26, 0.7);
+            --text: #f4f4f5;
+            --text-dim: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(192, 38, 211, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(34, 211, 238, 0.08) 0%, transparent 40%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .layout {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f472b6, #c026d3, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .panel-left {
+            flex: 1.2;
+            min-width: 350px;
+        }
+
+        .panel-right {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        select,
+        input[type="text"],
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(192, 38, 211, 0.2);
+        }
+
+        .image-upload-area {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(192, 38, 211, 0.05);
+        }
+
+        #preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(192, 38, 211, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(192, 38, 211, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #27272a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            color: #52525b;
+        }
+
+        .status-container {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            display: none;
+            border: 1px solid transparent;
+        }
+
+        .status-info {
+            display: block;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--accent);
+            border-color: rgba(34, 211, 238, 0.2);
+        }
+
+        .status-error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .output-viewer {
+            width: 100%;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .output-media {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            display: none;
+            background: black;
+            cursor: grab;
+        }
+
+        .output-media:active {
+            cursor: grabbing;
+        }
+
+        .image-upload-area.drag-over {
+            border-color: var(--accent);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden-params {
+            display: none;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Atlas Multi-Studio v1.2</h1>
+        <p style="color: var(--text-dim); margin-top: 8px;">Image & Video Generation Hub</p>
+    </header>
+
+    <div class="layout">
+        <!-- Left: Settings -->
+        <div class="panel-left">
+            <div class="card">
+                <div class="input-group">
+                    <label>Select Model</label>
+                    <select id="model-select">
+                        <optgroup label="Video Generation (generateVideo)">
+                            <option value="alibaba/wan-2.2-spicy/image-to-video" data-type="video">Wan 2.2 Spicy (i2v)
+                            </option>
+                            <option value="alibaba/wan-2.2-spicy/image-to-video-lora" data-type="video">Wan 2.2 Spicy +
+                                LoRA (i2v)</option>
+                        </optgroup>
+                        <optgroup label="Image Generation (generateImage)">
+                            <option value="atlascloud/hidream-e1-full" data-type="image" selected>HiDream E1 Full
+                            </option>
+                            <option value="black-forest-labs/flux-redux-dev" data-type="image">Flux Redux Dev</option>
+                            <option value="black-forest-labs/flux-kontext-dev" data-type="image">Flux Kontext Dev
+                            </option>
+                            <option value="black-forest-labs/flux-krea-dev-lora" data-type="image">Flux Krea Dev + LoRA
+                            </option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Source Image</label>
+                    <div class="image-upload-area" id="upload-area">
+                        <span id="upload-hint">Upload or Drop Image</span>
+                        <img id="preview-img" alt="Source Preview">
+                        <input type="file" id="file-input" hidden accept="image/*">
+                    </div>
+                </div>
+
+                <div class="input-group" id="prompt-group">
+                    <label>Prompt</label>
+                    <textarea id="prompt-input" rows="3" placeholder="Describe what you want to see..."></textarea>
+                </div>
+
+                <!-- Dynamic Parameters -->
+                <div id="wan-params" class="hidden-params params-grid">
+                    <div class="input-group">
+                        <label>Duration (s)</label>
+                        <select id="duration">
+                            <option value="5" selected>5 seconds</option>
+                            <option value="8">8 seconds</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Resolution</label>
+                        <select id="resolution">
+                            <option value="480p">480p</option>
+                            <option value="720p" selected>720p</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="krea-params" class="hidden-params params-grid">
+                    <div class="input-group">
+                        <label>Strength (Img2Img)</label>
+                        <input type="number" id="strength-input" value="0.8" step="0.05" min="0" max="1"
+                            max-width="100%">
+                    </div>
+                </div>
+
+                <div id="lora-params" class="hidden-params" style="margin-top: 15px;">
+                    <label style="margin-bottom: 5px; display: block; font-size: 0.9rem;">Primary LoRA</label>
+                    <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                        <input type="text" id="lora-path-simple" placeholder="owner/model or URL"
+                            style="flex: 1; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white;">
+                        <input type="number" id="lora-scale-simple" value="1" step="0.1" min="0" max="4"
+                            style="width: 70px; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white;"
+                            title="Scale">
+                    </div>
+
+                    <details style="font-size: 0.8rem; color: var(--text-dim);">
+                        <summary style="cursor: pointer; margin-bottom: 10px; opacity: 0.7;">Advanced / Multiple LoRAs
+                        </summary>
+                        <div class="input-group">
+                            <label>Loras (JSON Array)</label>
+                            <textarea id="loras-input" rows="2"
+                                placeholder='[{"path": "...", "scale": 0.8}]'></textarea>
+                        </div>
+                        <div class="params-grid">
+                            <div class="input-group">
+                                <label>High Noise</label>
+                                <textarea id="high-noise-input" rows="1" placeholder='[]'></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>Low Noise</label>
+                                <textarea id="low-noise-input" rows="1" placeholder='[]'></textarea>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+                <div class="input-group" style="margin-top: 15px;">
+                    <label>Seed (-1 for random)</label>
+                    <input type="number" id="seed-input" value="-1">
+                </div>
+
+                <button class="btn" id="run-btn">Generate</button>
+
+                <div id="status-box" class="status-container"></div>
+            </div>
+        </div>
+
+        <!-- Right: Result -->
+        <div class="panel-right">
+            <div class="card" style="height: 100%;">
+                <label>Output Result</label>
+                <div class="output-viewer">
+                    <div id="placeholder" style="color: var(--text-dim); text-align: center;">
+                        Your creation will appear here
+                    </div>
+                    <img id="result-image" class="output-media" alt="Gen Image" draggable="true">
+                    <video id="result-video" class="output-media" controls autoplay loop></video>
+
+                    <div id="result-actions" style="display: none; width: 100%; gap: 10px;">
+                        <button id="use-as-input-btn" class="btn"
+                            style="flex: 1; background: rgba(255,255,255,0.1); font-size: 0.9rem;">↑ Use as
+                            Input</button>
+                        <a id="download-link" href="#" target="_blank" class="btn"
+                            style="flex: 1; background: rgba(255,255,255,0.05); text-decoration: none; text-align: center; font-size: 0.9rem;">
+                            Open Full
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "apikey-fca1e0fe32cc4e1eb7a28e5a978a86af";
+        const BASE_URL = "https://api.atlascloud.ai/api/v1/model";
+
+        const modelSelect = document.getElementById('model-select');
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const uploadHint = document.getElementById('upload-hint');
+        const runBtn = document.getElementById('run-btn');
+        const statusBox = document.getElementById('status-box');
+        const promptInput = document.getElementById('prompt-input');
+
+        const resultImg = document.getElementById('result-image');
+        const resultVid = document.getElementById('result-video');
+        const placeholder = document.getElementById('placeholder');
+        const downloadLink = document.getElementById('download-link');
+
+        let currentBase64 = null;
+
+        // Handle Model UI Changes
+        modelSelect.addEventListener('change', () => {
+            const val = modelSelect.value;
+            const type = modelSelect.selectedOptions[0].dataset.type;
+
+            // Hide all extra params first
+            document.querySelectorAll('.hidden-params').forEach(el => el.style.display = 'none');
+
+            // Show relevant ones
+            if (val === 'alibaba/wan-2.2-spicy/image-to-video' || val === 'alibaba/wan-2.2-spicy/image-to-video-lora') {
+                document.getElementById('wan-params').style.display = 'grid';
+                if (val.includes('-lora')) {
+                    document.getElementById('lora-params').style.display = 'block';
+                }
+            } else if (val === 'black-forest-labs/flux-krea-dev-lora') {
+                document.getElementById('krea-params').style.display = 'grid';
+                document.getElementById('lora-params').style.display = 'block';
+            }
+
+            // Reset prompt group opacity
+            document.getElementById('prompt-group').style.opacity = '1';
+        });
+
+        // Image Upload Logic
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    const max = 1024; // Pre-resize to avoid connection reset
+                    if (w > max || h > max) {
+                        if (w > h) { h *= (max / w); w = max; }
+                        else { w *= (max / h); h = max; }
+                    }
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    currentBase64 = canvas.toDataURL('image/jpeg', 0.85);
+                    previewImg.src = currentBase64;
+                    previewImg.style.display = 'block';
+                    uploadHint.style.display = 'none';
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Function to transfer image from result/URL to input
+        async function transferToInput(urlOrBase64) {
+            uploadHint.style.display = 'none';
+            setStatus('Loading image to input...', 'info', true);
+
+            const img = new Image();
+            img.crossOrigin = "anonymous"; // Try to bypass CORS for Cloudfront
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let w = img.width;
+                let h = img.height;
+                const max = 1024;
+                if (w > max || h > max) {
+                    if (w > h) { h *= (max / w); w = max; }
+                    else { w *= (max / h); h = max; }
+                }
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                currentBase64 = canvas.toDataURL('image/jpeg', 0.85);
+                previewImg.src = currentBase64;
+                previewImg.style.display = 'block';
+                setStatus('Image ready for next generation', 'info');
+            };
+            img.onerror = () => {
+                setStatus('Could not load result directly due to browser security. Please drag & drop the image instead, or download and re-upload.', 'error');
+            };
+            img.src = urlOrBase64;
+        }
+
+        // Drag and Drop Logic for Upload Area
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+
+            // Check for dragged result image
+            const draggedUrl = e.dataTransfer.getData('text/plain');
+            if (draggedUrl && (draggedUrl.startsWith('http') || draggedUrl.startsWith('data:'))) {
+                transferToInput(draggedUrl);
+                return;
+            }
+
+            // Check for files
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+
+        // Drag start for result image
+        resultImg.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', resultImg.src);
+        });
+
+        document.getElementById('use-as-input-btn').addEventListener('click', () => {
+            if (resultImg.src) transferToInput(resultImg.src);
+        });
+
+        function setStatus(msg, type = 'info', loading = false) {
+            statusBox.innerHTML = loading ? `<span class="loader"></span> ${msg}` : msg;
+            statusBox.className = `status-container status-${type}`;
+        }
+
+        async function run() {
+            if (!currentBase64) return setStatus('Please upload an image first', 'error');
+
+            const model = modelSelect.value;
+            const modelType = modelSelect.selectedOptions[0].dataset.type;
+            const prompt = promptInput.value;
+
+            runBtn.disabled = true;
+            setStatus('Initializing request...', 'info', true);
+
+            // Build Payload
+            let endpoint = `${BASE_URL}/${modelType === 'video' ? 'generateVideo' : 'generateImage'}`;
+            let payload = { model, image: currentBase64 };
+
+            // Model Specific Logistics
+            if (model === 'atlascloud/hidream-e1-full') {
+                payload.prompt = prompt;
+                payload.enable_safety_checker = false;
+            } else if (model === 'black-forest-labs/flux-redux-dev') {
+                // Flux Redux parameters
+                payload.seed = parseInt(document.getElementById('seed-input').value) || 0;
+                payload.size = "1024*1024";
+                payload.num_images = 1;
+                payload.output_format = "jpeg";
+                payload.guidance_scale = 3.5;
+                payload.num_inference_steps = 28;
+                payload.enable_safety_checker = false;
+
+                // Add prompt if user entered one
+                if (prompt && prompt.trim() !== "") {
+                    payload.prompt = prompt;
+                }
+            } else if (model === 'black-forest-labs/flux-kontext-dev') {
+                payload.prompt = prompt;
+                payload.seed = parseInt(document.getElementById('seed-input').value) || -1;
+                payload.size = "1024*1024";
+                payload.num_images = 1;
+                payload.guidance_scale = 2.5;
+                payload.num_inference_steps = 28;
+                payload.enable_safety_checker = false;
+            } else if (model === 'black-forest-labs/flux-krea-dev-lora') {
+                payload.prompt = prompt;
+                payload.seed = parseInt(document.getElementById('seed-input').value) || -1;
+                payload.size = "1024*1024";
+                payload.num_images = 1;
+                payload.output_format = "jpeg";
+                payload.guidance_scale = 3.5;
+                payload.strength = parseFloat(document.getElementById('strength-input').value) || 0.8;
+                payload.enable_safety_checker = false; // Disable safety
+
+                // Reuse LoRA logic
+                try {
+                    const simplePath = document.getElementById('lora-path-simple').value.trim();
+                    const simpleScale = parseFloat(document.getElementById('lora-scale-simple').value) || 1;
+
+                    if (simplePath) {
+                        payload.loras = [{ path: simplePath, scale: simpleScale }];
+                    } else {
+                        payload.loras = JSON.parse(document.getElementById('loras-input').value || '[]');
+                    }
+                } catch (e) {
+                    throw new Error('Invalid JSON in LoRA fields.');
+                }
+            } else if (model === 'alibaba/wan-2.2-spicy/image-to-video') {
+                payload.prompt = prompt;
+                payload.duration = parseInt(document.getElementById('duration').value) || 5;
+                payload.resolution = document.getElementById('resolution').value;
+                payload.seed = parseInt(document.getElementById('seed-input').value) || -1;
+            } else if (model === 'alibaba/wan-2.2-spicy/image-to-video-lora') {
+                payload.prompt = prompt;
+                payload.duration = parseInt(document.getElementById('duration').value) || 5;
+                payload.resolution = document.getElementById('resolution').value;
+                payload.seed = parseInt(document.getElementById('seed-input').value) || -1;
+
+                // Parse LoRA fields
+                try {
+                    const simplePath = document.getElementById('lora-path-simple').value.trim();
+                    const simpleScale = parseFloat(document.getElementById('lora-scale-simple').value) || 1;
+
+                    if (simplePath) {
+                        payload.loras = [{ path: simplePath, scale: simpleScale }];
+                    } else {
+                        payload.loras = JSON.parse(document.getElementById('loras-input').value || '[]');
+                    }
+
+                    payload.high_noise_loras = JSON.parse(document.getElementById('high-noise-input').value || '[]');
+                    payload.low_noise_loras = JSON.parse(document.getElementById('low-noise-input').value || '[]');
+                } catch (e) {
+                    throw new Error('Invalid JSON in LoRA fields. Using Multi-LoRA? Ensure correct [ ] syntax.');
+                }
+            }
+
+            try {
+                const resp = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || 'API Error');
+
+                poll(data.data.id, modelType);
+            } catch (err) {
+                setStatus(err.message, 'error');
+                runBtn.disabled = false;
+            }
+        }
+
+        async function poll(id, type) {
+            setStatus('Rendering... (this might take a minute)', 'info', true);
+
+            const check = async () => {
+                try {
+                    const resp = await fetch(`${BASE_URL}/result/${id}`, {
+                        headers: { 'Authorization': `Bearer ${API_KEY}` }
+                    });
+                    const data = await resp.json();
+                    const status = data.data.status;
+
+                    if (status === 'completed' || status === 'succeeded') {
+                        const url = data.data.outputs[0];
+                        if (type === 'video') {
+                            resultVid.src = url;
+                            resultVid.style.display = 'block';
+                            resultImg.style.display = 'none';
+                        } else {
+                            resultImg.src = url;
+                            resultImg.style.display = 'block';
+                            resultVid.style.display = 'none';
+                        }
+                        placeholder.style.display = 'none';
+                        downloadLink.href = url;
+                        document.getElementById('result-actions').style.display = 'flex';
+                        setStatus('Success!', 'info');
+                        runBtn.disabled = false;
+                    } else if (status === 'failed') {
+                        throw new Error(data.data.error || 'Generation failed');
+                    } else {
+                        setTimeout(check, 3000);
+                    }
+                } catch (err) {
+                    setStatus(err.message, 'error');
+                    runBtn.disabled = false;
+                }
+            };
+            check();
+        }
+
+        runBtn.addEventListener('click', run);
+
+        // Initial check
+        modelSelect.dispatchEvent(new Event('change'));
+    </script>
+
+</body>
+
+</html>
